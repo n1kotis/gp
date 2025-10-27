@@ -1,0 +1,40 @@
+package main
+
+import (
+	"database/sql"
+	"fmt"
+
+	_ "github.com/lib/pq"
+)
+
+func main() {
+	var name string
+	var id int
+	id = 2
+
+	db, err := sql.Open("postgres", "user=postgres password=0139nov01 host=localhost port=5432 dbname=postgres sslmode=disable")
+	if err != nil {
+		panic(err)
+	} else {
+		fmt.Println("Покдлючение к БД успешно инициализировано")
+	}
+
+	qryrow, err := db.Prepare("SELECT name FROM test WHERE id=$1")
+	if err != nil {
+		panic(err)
+	}
+
+	err = qryrow.QueryRow(id).Scan(&name)
+	if err != nil {
+		panic(err)
+	}
+
+	fmt.Printf("Имя с id %d: %s", id, name)
+
+	err = qryrow.Close()
+	if err != nil {
+		panic(err)
+	}
+
+	db.Close()
+}
